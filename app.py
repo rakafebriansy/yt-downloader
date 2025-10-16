@@ -9,13 +9,43 @@ import subprocess
 from PyQt6.QtWidgets import (
     QApplication, QWidget, QVBoxLayout, QHBoxLayout,
     QLabel, QLineEdit, QPushButton, QProgressBar,
-    QTextEdit, QFileDialog, QMessageBox, QComboBox
+    QTextEdit, QFileDialog, QMessageBox, QComboBox,
+    QDialog, QDialogButtonBox, QFormLayout, QLineEdit
 )
 from PyQt6.QtCore import QThread, pyqtSignal
 from yt_dlp import YoutubeDL
 
 def sanitize_filename(filename):
     return re.sub(r'[\\/*?:"<>|]', "_", filename)
+
+# ============ DIALOG PASSWORD ============
+class PasswordDialog(QDialog):
+    def __init__(self, correct_password):
+        super().__init__()
+        self.correct_password = correct_password
+        self.setWindowTitle("🔒 Masukkan Password")
+        self.resize(300, 120)
+
+        layout = QFormLayout()
+        self.setLayout(layout)
+
+        self.password_input = QLineEdit()
+        self.password_input.setEchoMode(QLineEdit.EchoMode.Password)
+        layout.addRow("Password:", self.password_input)
+
+        buttons = QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel
+        self.button_box = QDialogButtonBox(buttons)
+        layout.addRow(self.button_box)
+
+        self.button_box.accepted.connect(self.check_password)
+        self.button_box.rejected.connect(self.reject)
+
+    def check_password(self):
+        if self.password_input.text() == self.correct_password:
+            self.accept()
+        else:
+            QMessageBox.critical(self, "Gagal", "Password salah!")
+            self.reject()
 
 # ============ THREAD DOWNLOAD ============
 class DownloadThread(QThread):
@@ -203,6 +233,14 @@ class YouTubeDownloader(QWidget):
 # ============ MAIN ============
 if __name__ == "__main__":
     app = QApplication(sys.argv)
-    window = YouTubeDownloader()
-    window.show()
-    sys.exit(app.exec())
+
+    PASSWORD_APP = "tombelfvnky123"
+
+    dialog = PasswordDialog(PASSWORD_APP)
+    if dialog.exec() == QDialog.DialogCode.Accepted:
+        window = YouTubeDownloader()
+        window.show()
+        sys.exit(app.exec())
+    else:
+        print("❌ Akses ditolak: Password salah atau dibatalkan.")
+        sys.exit()
