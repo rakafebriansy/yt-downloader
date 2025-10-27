@@ -83,6 +83,7 @@ class DownloadThread(QThread):
             ydl_opts = {
                 'format': 'bestvideo+bestaudio/best',
                 'merge_output_format': 'mp4',
+                'cookies': os.path.join(os.path.dirname(__file__), 'cookies.txt'),
                 'outtmpl': os.path.join(temp_dir, '%(title)s.%(ext)s'),
                 'ffmpeg_location': ffmpeg_path,
                 'progress_hooks': [self.hook],
@@ -234,7 +235,7 @@ class YouTubeDownloader(QWidget):
 if __name__ == "__main__":
     app = QApplication(sys.argv)
 
-    PASSWORD_APP = "tombelfvnky123"
+    PASSWORD_APP = "watermarkraka"
 
     dialog = PasswordDialog(PASSWORD_APP)
     if dialog.exec() == QDialog.DialogCode.Accepted:
